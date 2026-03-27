@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Recount Text Seru!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f8ff;
+            background-image: radial-gradient(#ffe066 2px, transparent 2px), radial-gradient(#ff9f43 2px, transparent 2px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #fff;
+        }
+
+        h1 {
+            color: #ff6b6b;
+            font-size: 26px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #ffe066;
+            line-height: 1.3;
+        }
+
+        .progress {
+            background-color: #f1f2f6;
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #576574;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #2f3542;
+            margin-bottom: 25px;
+            font-weight: 800;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #48dbfb;
+            color: #222f3e;
+            border: none;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 15px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 0 #0abde3;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover {
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #0abde3;
+            background-color: #00d2d3;
+        }
+        
+        .option-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #0abde3;
+        }
+
+        .option-btn.correct {
+            background-color: #1dd1a1;
+            box-shadow: 0 6px 0 #10ac84;
+            color: white;
+            animation: pulse-green 0.5s;
+        }
+        
+        .option-btn.wrong {
+            background-color: #ff6b6b;
+            box-shadow: 0 6px 0 #ee5253;
+            color: white;
+            animation: shake 0.5s;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 15px;
+            font-weight: 800;
+            min-height: 27px;
+            border-radius: 12px;
+            padding: 10px;
+            transition: all 0.3s;
+        }
+
+        .feedback.correct-text { 
+            color: #10ac84; 
+            background-color: #c8d6e5;
+            background: rgba(29, 209, 161, 0.15);
+        }
+        .feedback.wrong-text { 
+            color: #ee5253; 
+            background: rgba(255, 107, 107, 0.15);
+        }
+
+        .next-btn, .restart-btn {
+            background-color: #ff9f43;
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            padding: 15px 30px;
+            font-size: 17px;
+            font-family: inherit;
+            font-weight: 900;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 6px 0 #f368e0;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+        }
+        
+        .next-btn:hover, .restart-btn:hover {
+             transform: translateY(2px);
+             box-shadow: 0 4px 0 #f368e0;
+             background-color: #feca57;
+        }
+        
+        .next-btn:active, .restart-btn:active {
+             transform: translateY(6px);
+             box-shadow: 0 0px 0 #f368e0;
+        }
+        
+        .result-container {
+            display: none;
+        }
+        
+        .score-display {
+            font-size: 72px;
+            color: #ff9f43;
+            font-weight: 900;
+            margin: 10px 0;
+            text-shadow: 3px 3px 0px #f368e0;
+            animation: pop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .stars {
+            font-size: 50px;
+            margin-bottom: 5px;
+            letter-spacing: 5px;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .message {
+            font-size: 18px; 
+            color: #5f27cd; 
+            margin-bottom: 25px;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .animate-pop {
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-box">
+    <div id="quiz-area">
+        <h1>🌟 English Quiz: Recount Text 🌟</h1>
+        <div class="progress" id="progress">Pertanyaan 1 dari 10</div>
+        <div class="question-text" id="question">Memuat pertanyaan...</div>
+        <div class="options-container" id="options">
+            <!-- Pilihan jawaban akan muncul di sini -->
+        </div>
+        <div class="feedback" id="feedback" style="opacity: 0;"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Selanjutnya ➡️</button>
+    </div>
+
+    <div class="result-container" id="result-area">
+        <h1>🎉 Yeay! Selesai! 🎉</h1>
+        <div class="stars" id="stars">⭐⭐⭐</div>
+        <div style="font-size: 16px; color: #8395a7; font-weight: bold; text-transform: uppercase;">Skor Kamu</div>
+        <div class="score-display" id="score">100</div>
+        <div class="message" id="message">Hebat! Kamu menguasai Recount Text!</div>
+        <button class="restart-btn" id="restart-btn" style="display: inline-block;" onclick="restartQuiz()">Main Lagi 🔄</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "1. What is the main purpose of a recount text?",
+            options: [
+                "To entertain the reader with a fairy tale",
+                "To retell past events or experiences",
+                "To describe a particular person or thing",
+                "To explain how to make something"
+            ],
+            correct: 1
+        },
+        {
+            question: "2. Which of the following is the correct generic structure of a recount text?",
+            options: [
+                "Orientation ➡️ Events ➡️ Reorientation",
+                "Identification ➡️ Description",
+                "Goal ➡️ Materials ➡️ Steps",
+                "General Classification ➡️ Description"
+            ],
+            correct: 0
+        },
+        {
+            question: "3. What language feature is mostly used in a recount text?",
+            options: [
+                "Simple Present Tense",
+                "Future Tense",
+                "Simple Past Tense",
+                "Present Continuous Tense"
+            ],
+            correct: 2
+        },
+        {
+            question: "4. In a recount text, what information is usually found in the 'Orientation' part?",
+            options: [
+                "Who, where, and when the event happened",
+                "The detailed steps to do something",
+                "The physical appearance of an object",
+                "The moral value of the story"
+            ],
+            correct: 0
+        },
+        {
+            question: "5. Which of these words are commonly used as time conjunctions in a recount text?",
+            options: [
+                "Because, since, as a result",
+                "However, although, but",
+                "First, next, then, after that",
+                "In my opinion, I believe"
+            ],
+            correct: 2
+        },
+        {
+            question: "6. 'Yesterday, my family and I went to the zoo.' This sentence is an example of...",
+            options: [
+                "Event",
+                "Orientation",
+                "Reorientation",
+                "Identification"
+            ],
+            correct: 1
+        },
+        {
+            question: "7. What is the purpose of the 'Reorientation' part in a recount text?",
+            options: [
+                "To list the materials needed",
+                "To introduce the characters in the story",
+                "To express personal comment or conclusion about the event",
+                "To describe the location in detail"
+            ],
+            correct: 2
+        },
+        {
+            question: "8. Which of the following sentences uses Simple Past Tense?",
+            options: [
+                "We played football in the park last Sunday.",
+                "We play football in the park every Sunday.",
+                "We are playing football in the park now.",
+                "We will play football in the park tomorrow."
+            ],
+            correct: 0
+        },
+        {
+            question: "9. 'After that, we had lunch under a big tree.' What part of a recount text is this sentence?",
+            options: [
+                "Orientation",
+                "Event",
+                "Reorientation",
+                "Resolution"
+            ],
+            correct: 1
+        },
+        {
+            question: "10. A Recount Text usually deals with...",
+            options: [
+                "Actual past experiences",
+                "Fictional magic stories",
+                "Scientific facts",
+                "Instructions to cook"
+            ],
+            correct: 0
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+    const progressEl = document.getElementById('progress');
+    const quizArea = document.getElementById('quiz-area');
+    const resultArea = document.getElementById('result-area');
+    const scoreEl = document.getElementById('score');
+    const starsEl = document.getElementById('stars');
+    const messageEl = document.getElementById('message');
+
+    function loadQuestion() {
+        answered = false;
+        feedbackEl.style.opacity = '0';
+        feedbackEl.className = "feedback";
+        nextBtn.style.display = 'none';
+        
+        const currentQuizData = quizData[currentQuestion];
+        questionEl.textContent = currentQuizData.question;
+        progressEl.textContent = `Pertanyaan ${currentQuestion + 1} dari ${quizData.length}`;
+        
+        optionsEl.innerHTML = '';
+        currentQuizData.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            
+            // Tambahkan huruf a, b, c, d
+            const letterSpan = document.createElement('span');
+            letterSpan.textContent = String.fromCharCode(65 + index) + ". ";
+            letterSpan.style.marginRight = "10px";
+            letterSpan.style.backgroundColor = "rgba(255,255,255,0.3)";
+            letterSpan.style.padding = "4px 8px";
+            letterSpan.style.borderRadius = "8px";
+            letterSpan.style.fontWeight = "900";
+            
+            const textNode = document.createTextNode(option);
+            
+            button.appendChild(letterSpan);
+            button.appendChild(textNode);
+            button.classList.add('option-btn');
+            button.classList.add('animate-pop');
+            button.style.animationDelay = `${index * 0.1}s`;
+            button.onclick = () => checkAnswer(index, button);
+            optionsEl.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex, selectedButton) {
+        if (answered) return;
+        answered = true;
+
+        const correctIndex = quizData[currentQuestion].correct;
+        const buttons = optionsEl.querySelectorAll('.option-btn');
+
+        feedbackEl.style.opacity = '1';
+
+        if (selectedIndex === correctIndex) {
+            selectedButton.classList.add('correct');
+            feedbackEl.innerHTML = "✅ <b>Benar! (Correct!)</b> Wah kamu pintar!";
+            feedbackEl.className = "feedback correct-text animate-pop";
+            score += 10;
+        } else {
+            selectedButton.classList.add('wrong');
+            buttons[correctIndex].classList.add('correct'); // Tunjukkan jawaban benar
+            feedbackEl.innerHTML = "❌ <b>Kurang tepat..</b> Jawaban yang benar dikasih warna hijau ya!";
+            feedbackEl.className = "feedback wrong-text animate-pop";
+        }
+
+        // Matikan tombol lain
+        buttons.forEach(btn => btn.style.pointerEvents = 'none');
+        
+        // Munculkan tombol selanjutnya
+        nextBtn.style.display = 'inline-block';
+        nextBtn.classList.add('animate-pop');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizArea.style.display = 'none';
+        resultArea.style.display = 'block';
+        
+        let finalScore = score; // Max is 100 since 10 * 10
+        scoreEl.textContent = finalScore;
+
+        if(finalScore >= 90) {
+            starsEl.textContent = "⭐⭐⭐";
+            messageEl.textContent = "Wow! Luar Biasa! Kamu sangat ahli Recount Text!";
+        } else if (finalScore >= 70) {
+            starsEl.textContent = "⭐⭐";
+            messageEl.textContent = "Bagus sekali! Kamu menguasai materinya!";
+        } else if (finalScore >= 40) {
+             starsEl.textContent = "⭐";
+             messageEl.textContent = "Lumayan! Yuk belajar Recount Text lagi biar makin jago!";
+        } else {
+             starsEl.textContent = "💔";
+             messageEl.textContent = "Jangan menyerah! Ayo baca dan pelajari materi Recount Text lagi ya!";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        quizArea.style.display = 'block';
+        resultArea.style.display = 'none';
+        loadQuestion();
+    }
+
+    // Mulai kuis
+    loadQuestion();
+</script>
+</body>
+</html>
